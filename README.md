@@ -72,6 +72,25 @@ Computational lineage (`tensorgate.lineage`) records input/output identities,
 transformation or model version, and optional upstream evidence refs.
 See `docs/SHARED_EVIDENCE_CONTRACT.md`.
 
+## Compiler Interoperability Contract (v0.3)
+
+Language-neutral tensor interchange for **BabelCompiler** and **MetaField**.
+
+- Canonical `TensorDescriptorV03` (shape, dtype, strides, layout, device, semantic identity, precision)
+- Explicit complex representations for SU(3) gauge-field workloads
+- Deterministic serialization + content identity
+- Conversion receipts; lossy conversions rejected unless authorized
+- JSON Schema + golden fixtures consumable from Rust without Python
+
+See [docs/COMPILER_INTEROPERABILITY_V0.3.md](docs/COMPILER_INTEROPERABILITY_V0.3.md).
+
+```python
+from tensorgate import descriptor_from_numpy, serialize_descriptor, validate_descriptor
+import numpy as np
+d = descriptor_from_numpy(np.zeros((2, 2), dtype=np.complex64))
+validate_descriptor(d)
+```
+
 ## Tests
 
 ```bash
