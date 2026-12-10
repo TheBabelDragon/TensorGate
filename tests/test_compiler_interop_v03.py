@@ -186,15 +186,21 @@ def test_shape_mismatch_hard_reject():
 def test_schema_version_compatibility():
     d = build_descriptor_v03(dtype="float32", shape=(1,), layout="C", content_hash="1" * 64)
     validate_descriptor(d)
-    bad = TensorDescriptorV03.from_dict({**d.to_dict(), "schema_version": "1.0.0"})
-    with pytest.raises(ValidationError):
-        validate_descriptor(bad)
+    # Accept 0.3.x patch versions (aligned with JSON Schema pattern ^0.3.N$)
+    ok_patch = TensorDescriptorV03.from_dict({**d.to_dict(), "schema_version": "0.3.1"})
+    validate_descriptor(ok_patch)
+    # Reject unsupported major/minor versions
+    for bad_ver in ("1.0.0", "0.2.0", "0.4.0", "0.3", "3.0.0"):
+        bad = TensorDescriptorV03.from_dict({**d.to_dict(), "schema_version": bad_ver})
+        with pytest.raises(ValidationError):
+            validate_descriptor(bad)
     bad_id = TensorDescriptorV03.from_dict({**d.to_dict(), "schema_id": "other"})
     with pytest.raises(ValidationError):
         validate_descriptor(bad_id)
 
 
 def test_golden_fixture_hash_consistency():
+    """Require exact 64-char SHA-256 equality between manifest and fixtures."""
     assert FIXTURES.is_dir()
     manifest = json.loads((FIXTURES / "MANIFEST.json").read_text(encoding="utf-8"))
     assert manifest["schema_id"] == CONTRACT_SCHEMA_ID
@@ -208,36 +214,66 @@ def test_golden_fixture_hash_consistency():
         desc = TensorDescriptorV03.from_dict(data)
         validate_descriptor(desc)
         assert serialize_descriptor(desc) == raw
-        if meta.get("content_hash") and desc.content_hash:
-            assert desc.content_hash == meta["content_hash"] or desc.content_hash.startswith(
-                meta["content_hash"][:16]
-            )
+        # Exact identity: full 64-character SHA-256, no prefix-only match
+        mhash = meta.get("content_hash") or ""
+        dhash = desc.content_hash or data.get("content_hash") or ""
+        assert len(mhash) == 64, f"{name}: manifest content_hash must be 64 hex chars"
+        assert len(dhash) == 64, f"{name}: fixture content_hash must be 64 hex chars"
+        assert mhash == dhash, f"{name}: manifest hash != fixture hash"
+        assert all(c in "0123456789abcdef" for c in mhash.lower())
 
 
 def test_json_schema_validates_every_golden_fixture():
+    """Validate every golden fixture with the published JSON Schema (jsonschema lib)."""
+    jsonschema = pytest.importorskip("jsonschema")
     schema = json.loads(SCHEMA.read_text(encoding="utf-8"))
     assert schema["properties"]["schema_id"]["const"] == CONTRACT_SCHEMA_ID
-    required = set(schema["required"])
-    dtype_enum = set(schema["properties"]["dtype"]["enum"])
-    layout_enum = set(schema["properties"]["layout"]["enum"])
+    try:
+        validator_cls = jsonschema.validators.Draft202012Validator
+    except AttributeError:
+        validator_cls = jsonschema.validators.validator_for(schema)
+    validator = validator_cls(schema)
 
     for path in sorted(FIXTURES.glob("*.json")):
         if path.name == "MANIFEST.json":
             continue
         data = json.loads(path.read_text(encoding="utf-8"))
-        missing = required - set(data.keys())
-        assert not missing, f"{path.name} missing required fields: {missing}"
-        assert data["schema_id"] == CONTRACT_SCHEMA_ID
-        assert data["dtype"] in dtype_enum
-        assert data["layout"] in layout_enum
-        assert isinstance(data["shape"], list)
-        assert all(isinstance(x, int) and x >= 0 for x in data["shape"])
-        if data["dtype"] in ("complex64", "complex128"):
-            assert "complex_repr" in data
-            assert data["complex_repr"]["storage"] in ("native", "interleaved", "separate")
+        errors = sorted(validator.iter_errors(data), key=lambda e: list(e.path))
+        assert not errors, f"{path.name} failed JSON Schema: " + "; ".join(
+            e.message for e in errors
+        )
+        validate_descriptor(TensorDescriptorV03.from_dict(data))
         if data.get("content_hash"):
             assert len(data["content_hash"]) == 64
-        validate_descriptor(TensorDescriptorV03.from_dict(data))
+
+
+def test_python_and_json_schema_version_equivalence():
+    """Python and JSON Schema validators must accept/reject the same versions."""
+    jsonschema = pytest.importorskip("jsonschema")
+    schema = json.loads(SCHEMA.read_text(encoding="utf-8"))
+    try:
+        validator_cls = jsonschema.validators.Draft202012Validator
+    except AttributeError:
+        validator_cls = jsonschema.validators.validator_for(schema)
+    validator = validator_cls(schema)
+
+    base = {
+        "schema_id": CONTRACT_SCHEMA_ID,
+        "schema_version": "0.3.0",
+        "dtype": "float32",
+        "shape": [1],
+        "layout": "C",
+    }
+    for ver in ("0.3.0", "0.3.1", "0.3.99"):
+        obj = {**base, "schema_version": ver}
+        assert not list(validator.iter_errors(obj)), ver
+        validate_descriptor(TensorDescriptorV03.from_dict(obj))
+    for ver in ("0.2.0", "0.4.0", "1.0.0", "0.3", "v0.3.0"):
+        obj = {**base, "schema_version": ver}
+        schema_errors = list(validator.iter_errors(obj))
+        assert schema_errors, f"JSON Schema should reject {ver}"
+        with pytest.raises(ValidationError):
+            validate_descriptor(TensorDescriptorV03.from_dict(obj))
 
 
 def test_golden_complex64_fixture_su3():
