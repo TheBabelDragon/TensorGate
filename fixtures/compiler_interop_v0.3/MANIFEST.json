@@ -1,39 +1,51 @@
 {
   "fixtures": {
     "complex128_separate_structural": {
-      "content_hash": "ac0b6f2a003eac3c73ec9c40f32cd1f95c3aa8c5b9e0a1b2c3d4e5f678901234",
+      "content_hash": "ac0b6f2a003eac3c73ec9c40f32cd1f95c3aa8ccb64e3790420b4863569df33b",
       "dtype": "complex128",
       "file": "complex128_separate_structural.json",
       "layout": "C",
-      "shape": [4, 4]
+      "shape": [
+        4,
+        4
+      ]
     },
     "complex64_su3_link": {
-      "content_hash": "15250709cdeb12c0",
+      "content_hash": "15250709cdeb12c0272bb8f35a2d74bfff5a18a20c522def4c6ba1fcbe54261d",
       "dtype": "complex64",
       "file": "complex64_su3_link.json",
       "layout": "C",
-      "shape": [2, 3]
+      "shape": [
+        2,
+        3
+      ]
     },
     "float32_c_matrix": {
-      "content_hash": "65954997b81dfc4f",
+      "content_hash": "65954997b81dfc4f969c0107c8b9d3b2ff276bc5bfcca82a5002f78959bff57c",
       "dtype": "float32",
       "file": "float32_c_matrix.json",
       "layout": "C",
-      "shape": [3, 4]
+      "shape": [
+        3,
+        4
+      ]
     },
     "float64_scalar": {
-      "content_hash": "080fa11fefe5db0d",
+      "content_hash": "080fa11fefe5db0d925c30c0fd00e108e8d18b53c23befd4174e8fa49e2be2a0",
       "dtype": "float64",
       "file": "float64_scalar.json",
       "layout": "C",
       "shape": []
     },
     "int32_f_layout": {
-      "content_hash": "c3f55bbe4494d8da",
+      "content_hash": "c3f55bbe4494d8da8da393695965e23d565666581cd3bdbacb3866dc9e53db80",
       "dtype": "int32",
       "file": "int32_f_layout.json",
       "layout": "F",
-      "shape": [2, 3]
+      "shape": [
+        2,
+        3
+      ]
     }
   },
   "schema_id": "tensorgate.compiler_interop",
