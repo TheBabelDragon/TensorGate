@@ -71,20 +71,29 @@ def validate_complex_representation(
             raise ValidationError("complex128 native imag_byte_offset must be 8")
 
 
+def _is_supported_schema_version(version: str) -> bool:
+    """Return True if version matches the published 0.3.N contract pattern."""
+    import re
+
+    return bool(re.fullmatch(r"0\.3\.\d+", str(version)))
+
+
 def validate_descriptor(desc: TensorDescriptorV03) -> None:
-    """Fail-closed validation of a TensorDescriptorV03."""
+    """Fail-closed validation of a TensorDescriptorV03.
+
+    Schema version rules are aligned with
+    ``schemas/tensorgate.compiler_interop.v0.3.schema.json``:
+    only ``0.3.x`` (patch digit) is accepted. Unsupported minor versions
+    such as ``0.2.0`` or ``0.4.0`` are rejected.
+    """
     if desc.schema_id != CONTRACT_SCHEMA_ID:
         raise ValidationError(
             f"unexpected schema_id: {desc.schema_id!r} (expected {CONTRACT_SCHEMA_ID!r})"
         )
-    # Allow minor/patch drift within major 0 for forward compatibility of fixtures.
-    try:
-        major = int(str(desc.schema_version).split(".")[0])
-    except ValueError as e:
-        raise ValidationError(f"unparseable schema_version: {desc.schema_version!r}") from e
-    if major != 0:
+    if not _is_supported_schema_version(desc.schema_version):
         raise ValidationError(
-            f"unsupported schema major version: {desc.schema_version} (supported major=0)"
+            f"unsupported schema_version: {desc.schema_version!r} "
+            f"(supported pattern 0.3.N, contract version {CONTRACT_SCHEMA_VERSION})"
         )
 
     if desc.dtype not in SUPPORTED_DTYPES:
