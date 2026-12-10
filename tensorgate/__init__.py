@@ -11,7 +11,7 @@ and compatibility only.
 
 from __future__ import annotations
 
-__version__ = "0.1.0"
+__version__ = "0.3.0"
 __software_id__ = f"tensorgate/{__version__}"
 
 from .errors import (
@@ -69,6 +69,27 @@ from .model_transform import (
     transform_model,
     transform_model_report_path,
     SUPPORTED_OPS,
+)
+
+# Compiler Interoperability Contract v0.3
+from .contract import (
+    CONTRACT_SCHEMA_ID,
+    CONTRACT_SCHEMA_VERSION,
+    TensorDescriptorV03,
+    ComplexRepresentation,
+    DeviceRef,
+    SemanticIdentity,
+    NumericalPrecision,
+    build_descriptor_v03,
+    descriptor_from_numpy,
+    serialize_descriptor,
+    deserialize_descriptor,
+    canonical_json,
+    content_identity,
+    check_descriptor_compatibility,
+    ConversionAuthorization,
+    ConversionReceipt,
+    validate_descriptor,
 )
 
 __all__ = [
@@ -131,4 +152,21 @@ __all__ = [
     "transform_model",
     "transform_model_report_path",
     "SUPPORTED_OPS",
+    "CONTRACT_SCHEMA_ID",
+    "CONTRACT_SCHEMA_VERSION",
+    "TensorDescriptorV03",
+    "ComplexRepresentation",
+    "DeviceRef",
+    "SemanticIdentity",
+    "NumericalPrecision",
+    "build_descriptor_v03",
+    "descriptor_from_numpy",
+    "serialize_descriptor",
+    "deserialize_descriptor",
+    "canonical_json",
+    "content_identity",
+    "check_descriptor_compatibility",
+    "ConversionAuthorization",
+    "ConversionReceipt",
+    "validate_descriptor",
 ]

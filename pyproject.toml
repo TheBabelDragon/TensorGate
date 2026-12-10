@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "tensorgate"
-version = "0.1.0"
+version = "0.3.0"
 description = "Canonical numerical compatibility boundary for tensors and neural-network weights across the BabelDragon compute stack."
 readme = "README.md"
 requires-python = ">=3.10"
@@ -28,7 +28,7 @@ dependencies = [
 [project.optional-dependencies]
 torch = ["torch"]
 safetensors = ["safetensors>=0.4"]
-dev = ["pytest>=7", "pytest-cov", "safetensors>=0.4"]
+dev = ["pytest>=7", "pytest-cov", "safetensors>=0.4", "jsonschema>=4.18"]
 
 [project.scripts]
 tensorgate = "tensorgate.cli:main"

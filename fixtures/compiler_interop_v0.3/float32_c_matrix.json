@@ -1,0 +1,1 @@
+{"byte_size":48,"content_hash":"65954997b81dfc4f969c0107c8b9d3b2ff276bc5bfcca82a5002f78959bff57c","device":{"kind":"cpu"},"dtype":"float32","layout":"C","precision":{"finite_only":true,"float_bits":32},"schema_id":"tensorgate.compiler_interop","schema_version":"0.3.0","semantic":{},"shape":[3,4],"software_id":"tensorgate/0.3.0","strides":[4,1]}
