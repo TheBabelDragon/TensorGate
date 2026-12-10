@@ -1,0 +1,41 @@
+{
+  "fixtures": {
+    "complex128_separate_structural": {
+      "content_hash": "ac0b6f2a003eac3c73ec9c40f32cd1f95c3aa8c5b9e0a1b2c3d4e5f678901234",
+      "dtype": "complex128",
+      "file": "complex128_separate_structural.json",
+      "layout": "C",
+      "shape": [4, 4]
+    },
+    "complex64_su3_link": {
+      "content_hash": "15250709cdeb12c0",
+      "dtype": "complex64",
+      "file": "complex64_su3_link.json",
+      "layout": "C",
+      "shape": [2, 3]
+    },
+    "float32_c_matrix": {
+      "content_hash": "65954997b81dfc4f",
+      "dtype": "float32",
+      "file": "float32_c_matrix.json",
+      "layout": "C",
+      "shape": [3, 4]
+    },
+    "float64_scalar": {
+      "content_hash": "080fa11fefe5db0d",
+      "dtype": "float64",
+      "file": "float64_scalar.json",
+      "layout": "C",
+      "shape": []
+    },
+    "int32_f_layout": {
+      "content_hash": "c3f55bbe4494d8da",
+      "dtype": "int32",
+      "file": "int32_f_layout.json",
+      "layout": "F",
+      "shape": [2, 3]
+    }
+  },
+  "schema_id": "tensorgate.compiler_interop",
+  "schema_version": "0.3.0"
+}
