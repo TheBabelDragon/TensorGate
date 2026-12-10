@@ -1,0 +1,130 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/TheBabelDragon/TensorGate/schemas/tensorgate.compiler_interop.v0.3.schema.json",
+  "title": "TensorGate Compiler Interoperability Contract",
+  "description": "Language-neutral, versioned TensorDescriptor for BabelCompiler and MetaField. Schema id: tensorgate.compiler_interop, version 0.3.0.",
+  "type": "object",
+  "required": ["schema_id", "schema_version", "dtype", "shape", "layout"],
+  "additionalProperties": false,
+  "properties": {
+    "schema_id": {
+      "type": "string",
+      "const": "tensorgate.compiler_interop"
+    },
+    "schema_version": {
+      "type": "string",
+      "pattern": "^0\\.3\\.\\d+$"
+    },
+    "dtype": {
+      "type": "string",
+      "enum": [
+        "bool",
+        "int8", "int16", "int32", "int64",
+        "uint8", "uint16", "uint32", "uint64",
+        "float16", "float32", "float64",
+        "complex64", "complex128"
+      ]
+    },
+    "shape": {
+      "type": "array",
+      "items": { "type": "integer", "minimum": 0 },
+      "description": "Tensor dimensions. Empty array denotes a scalar."
+    },
+    "strides": {
+      "type": "array",
+      "items": { "type": "integer", "minimum": 0 },
+      "description": "Element strides (not byte strides). Omitted means contiguous per layout."
+    },
+    "layout": {
+      "type": "string",
+      "enum": ["C", "F", "strided", "unknown"]
+    },
+    "device": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "kind": {
+          "type": "string",
+          "enum": ["cpu", "cuda", "rocm", "metal", "tpu", "unknown"]
+        },
+        "index": { "type": ["integer", "null"], "minimum": 0 },
+        "label": { "type": "string" }
+      },
+      "required": ["kind"]
+    },
+    "semantic": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "role": { "type": "string" },
+        "domain": { "type": "string" },
+        "tensor_name": { "type": "string" },
+        "model_id": { "type": "string" },
+        "layer_id": { "type": "string" },
+        "extras": { "type": "object" }
+      }
+    },
+    "precision": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "float_bits": { "type": ["integer", "null"], "minimum": 1 },
+        "rtol": { "type": ["number", "null"] },
+        "atol": { "type": ["number", "null"] },
+        "finite_only": { "type": "boolean" },
+        "scale": { "type": ["number", "null"] },
+        "zero_point": { "type": ["integer", "null"] },
+        "quantization_scheme": { "type": ["string", "null"] }
+      }
+    },
+    "complex_repr": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["storage"],
+      "properties": {
+        "storage": {
+          "type": "string",
+          "enum": ["native", "interleaved", "separate"]
+        },
+        "real_component": { "type": "string" },
+        "imag_component": { "type": "string" },
+        "imag_byte_offset": { "type": ["integer", "null"], "minimum": 0 }
+      },
+      "description": "Required for complex64/complex128. Supports SU(3) gauge-field explicit real/imag pairing."
+    },
+    "content_hash": {
+      "type": "string",
+      "pattern": "^([0-9a-fA-F]{64})?$",
+      "description": "SHA-256 hex of canonical payload + structural metadata. Empty if not yet computed."
+    },
+    "byte_size": {
+      "type": ["integer", "null"],
+      "minimum": 0
+    },
+    "lineage_ref": {
+      "type": ["object", "null"],
+      "description": "Pointer into Shared Evidence / ComputationalLineage contract."
+    },
+    "evidence_refs": {
+      "type": "array",
+      "items": { "type": "object" }
+    },
+    "software_id": {
+      "type": "string",
+      "description": "Producer software identity, e.g. tensorgate/0.3.0"
+    },
+    "extras": {
+      "type": "object"
+    }
+  },
+  "allOf": [
+    {
+      "if": {
+        "properties": { "dtype": { "enum": ["complex64", "complex128"] } }
+      },
+      "then": {
+        "required": ["complex_repr"]
+      }
+    }
+  ]
+}
